@@ -4,6 +4,131 @@ Bee-driven development is a portable workflow for delegating software work to fo
 
 It installs a small set of agent skills, packet contracts, and an optional Codex guard profile into an existing repository. The default experience is interactive: the CLI asks where to install, whether the repository uses `koneko-roadmap-standard`, and whether to configure the guard profile.
 
+## Distribution policy: GitHub only
+
+This project is intentionally **not published to npm**.
+
+- `package.json` is marked `private`.
+- `prepublishOnly` exits with an error as a second publication guard.
+- `npx bee-driven-development` through the npm registry is not a supported installation path.
+- The CLI source should come from a local GitHub checkout, a Git submodule, or a GitHub Git URL.
+
+The CLI does require a one-time local dependency install because the interactive interface uses `@clack/prompts` and template rendering uses Handlebars. npm is used only as a dependency manager and optional local command linker; the `bee-driven-development` package itself never needs to be published to the npm registry.
+
+## Recommended local setup
+
+Keep one checkout in a tools directory and invoke its TypeScript entry point directly.
+
+### macOS and Linux
+
+```bash
+export BDD_HOME="$HOME/.local/share/bee-driven-development"
+
+git clone https://github.com/CatOfJupit3r/bee-driven-development.git "$BDD_HOME"
+npm --prefix "$BDD_HOME" install
+
+cd /path/to/target-repository
+node "$BDD_HOME/src/cli.ts"
+```
+
+Because the command is run from the target repository, the interactive prompt defaults to that repository.
+
+### Windows PowerShell
+
+```powershell
+$BddHome = Join-Path $env:LOCALAPPDATA "bee-driven-development"
+
+git clone https://github.com/CatOfJupit3r/bee-driven-development.git $BddHome
+npm --prefix $BddHome install
+
+Set-Location C:\path\to\target-repository
+node "$BddHome\src\cli.ts"
+```
+
+## Other GitHub-only usage patterns
+
+All of the following approaches avoid publishing this project to npm.
+
+### Link the local checkout as a command
+
+`npm link` creates a local executable symlink from the checked-out repository. It does not publish anything.
+
+```bash
+git clone https://github.com/CatOfJupit3r/bee-driven-development.git /path/to/bee-driven-development
+cd /path/to/bee-driven-development
+npm install
+npm link
+
+cd /path/to/target-repository
+bee-driven-development
+```
+
+Remove the linked command later with:
+
+```bash
+npm unlink --global bee-driven-development
+```
+
+### Keep it inside a repository as a Git submodule
+
+This is useful when a team wants the installer revision pinned beside the repository that consumes it.
+
+```bash
+cd /path/to/target-repository
+git submodule add https://github.com/CatOfJupit3r/bee-driven-development.git .tools/bee-driven-development
+npm --prefix .tools/bee-driven-development install
+node .tools/bee-driven-development/src/cli.ts --path .
+```
+
+Clone a repository containing the submodule with:
+
+```bash
+git clone --recurse-submodules <target-repository-url>
+npm --prefix .tools/bee-driven-development install
+```
+
+### Install a command directly from the GitHub Git URL
+
+This still uses npm to install dependencies and create the executable, but the CLI package itself is fetched from GitHub rather than the npm registry.
+
+```bash
+npm install --global git+https://github.com/CatOfJupit3r/bee-driven-development.git#main
+bee-driven-development --path /path/to/target-repository
+```
+
+For reproducible automation, replace `main` with a release tag or full commit SHA.
+
+### Install globally from an existing local checkout
+
+```bash
+git clone https://github.com/CatOfJupit3r/bee-driven-development.git /path/to/bee-driven-development
+npm --prefix /path/to/bee-driven-development install
+npm install --global /path/to/bee-driven-development
+
+bee-driven-development --path /path/to/target-repository
+```
+
+This copies or links only from the local checkout and does not resolve the CLI package from the npm registry.
+
+## Updating or pinning a local checkout
+
+Update a dedicated checkout:
+
+```bash
+git -C "$BDD_HOME" pull --ff-only
+npm --prefix "$BDD_HOME" install
+```
+
+Pin it to a known revision:
+
+```bash
+git -C "$BDD_HOME" fetch --tags
+git -C "$BDD_HOME" checkout <tag-or-full-commit-sha>
+npm --prefix "$BDD_HOME" install
+```
+
+For a submodule, commit the selected submodule revision in the consuming repository.
+
 ## Core idea
 
 The root agent remains the orchestrator. It owns task boundaries, architecture, file ownership, integration decisions, and final verification. Bees receive bounded packets instead of broad instructions.
@@ -59,10 +184,16 @@ max_depth = 1
 
 ## Interactive installation
 
-Run the CLI from the repository that should receive the workflow:
+From a local checkout, run:
 
 ```bash
-npx bee-driven-development
+node /absolute/path/to/bee-driven-development/src/cli.ts
+```
+
+After `npm link` or a GitHub-backed global install, the equivalent command is:
+
+```bash
+bee-driven-development
 ```
 
 The prompts ask:
@@ -90,53 +221,73 @@ The CLI does not silently install or update the roadmap standard. If its lockfil
 
 ## Non-interactive use
 
-The CLI remains automation-friendly even though prompts are the primary interface.
+The CLI remains automation-friendly even though prompts are the primary interface. The examples below invoke a local checkout directly.
 
 Install standalone guidance:
 
 ```bash
-npx bee-driven-development init --yes --mode standalone
+node /absolute/path/to/bee-driven-development/src/cli.ts \
+  init \
+  --yes \
+  --mode standalone \
+  --path /path/to/target-repository
 ```
 
-Install roadmap-integrated guidance into another repository:
+Install roadmap-integrated guidance:
 
 ```bash
-npx bee-driven-development init \
+node /absolute/path/to/bee-driven-development/src/cli.ts \
+  init \
   --yes \
-  --path ../target-repository \
+  --path /path/to/target-repository \
   --mode roadmap
 ```
 
 Skip the Codex guard profile:
 
 ```bash
-npx bee-driven-development init --yes --mode standalone --skip-guard-profile
+node /absolute/path/to/bee-driven-development/src/cli.ts \
+  init \
+  --yes \
+  --mode standalone \
+  --skip-guard-profile \
+  --path /path/to/target-repository
 ```
 
 Preview without writing:
 
 ```bash
-npx bee-driven-development init --yes --mode roadmap --dry-run
+node /absolute/path/to/bee-driven-development/src/cli.ts \
+  init \
+  --yes \
+  --mode roadmap \
+  --dry-run \
+  --path /path/to/target-repository
 ```
 
-Overwrite a managed file that has intentionally drifted:
+Overwrite managed content that has intentionally drifted:
 
 ```bash
-npx bee-driven-development init --yes --mode roadmap --force
+node /absolute/path/to/bee-driven-development/src/cli.ts \
+  init \
+  --yes \
+  --mode roadmap \
+  --force \
+  --path /path/to/target-repository
 ```
 
 Machine-readable output:
 
 ```bash
-npx bee-driven-development init --yes --mode standalone --json
-npx bee-driven-development verify --json
+node /absolute/path/to/bee-driven-development/src/cli.ts init --yes --mode standalone --json --path /path/to/target-repository
+node /absolute/path/to/bee-driven-development/src/cli.ts verify --json --path /path/to/target-repository
 ```
 
 ## Commands
 
 ### `init`
 
-Installs or updates the complete workflow. This is the default command, so `bee-driven-development` and `bee-driven-development init` are equivalent.
+Installs or updates the complete workflow. This is the default command, so invoking the CLI with no command is equivalent to `init`.
 
 Options:
 
@@ -155,15 +306,15 @@ Options:
 Checks installed files and managed blocks against `.bee-driven-development.json`:
 
 ```bash
-npx bee-driven-development verify
+node /absolute/path/to/bee-driven-development/src/cli.ts verify --path /path/to/target-repository
 ```
 
 ### `list`
 
-Lists the files and workflows included in the package:
+Lists the files and workflows included in the local checkout:
 
 ```bash
-npx bee-driven-development list
+node /absolute/path/to/bee-driven-development/src/cli.ts list
 ```
 
 ## Templating model
@@ -219,13 +370,21 @@ The installed guidance enforces several invariants:
 
 ## Development
 
-Node.js 22.18.0 or newer is required because the package runs TypeScript directly through Node's native type stripping.
+Node.js 22.18.0 or newer is required because the project runs TypeScript directly through Node's native type stripping.
 
 ```bash
+git clone https://github.com/CatOfJupit3r/bee-driven-development.git
+cd bee-driven-development
 npm install
 npm run typecheck
 npm test
 npm run check
+```
+
+Run the local CLI during development with:
+
+```bash
+npm start -- --path /path/to/target-repository
 ```
 
 The test suite covers:
@@ -233,7 +392,8 @@ The test suite covers:
 - standalone versus roadmap-integrated rendering;
 - managed `AGENTS.md` and Codex configuration updates;
 - install, verify, drift refusal, and forced restoration;
-- absence of direct source-repository references in distributed files.
+- absence of direct source-repository references in distributed files;
+- enforcement of GitHub-only distribution metadata and documentation.
 
 ## License
 
