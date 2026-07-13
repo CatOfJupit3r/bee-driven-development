@@ -17,7 +17,10 @@ test("npm publication is disabled", async () => {
 
   const scripts = getProperty(packageJson, "scripts");
   const prepublishOnly = getProperty(scripts, "prepublishOnly");
-  assert.equal(typeof prepublishOnly, "string");
+  if (typeof prepublishOnly !== "string") {
+    assert.fail("Expected scripts.prepublishOnly to be a string");
+  }
+
   assert.match(prepublishOnly, /process\.exit\(1\)/);
 });
 
