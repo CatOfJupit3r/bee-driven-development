@@ -1,0 +1,213 @@
+---
+name: implementation-audit
+description: Audit whether a claimed implementation is actually complete and correctly reflected in planning state. Use after broad agent work, before accepting completion, or when replacement and removal work needs exhaustive proof.
+---
+
+# Implementation Audit
+
+Use this skill to decide whether a requested implementation actually shipped rather than merely being edited or claimed complete. The audit maps every acceptance item to source evidence, checks validation, searches for leftovers, and reports gaps without optimism.
+
+## Inputs
+
+Collect:
+
+- the issue, specification, task brief, packet, or whole requested scope;
+- the branch, pull request, commit range, or worktree diff;
+- the implementation report and command output, when available;
+- repository instructions and relevant domain skills;
+- identifiers, paths, behaviors, or concepts the work should add, remove, rename, or replace.
+{{#if roadmapIntegration}}
+- the roadmap path and phase, packet, checklist, or whole-roadmap scope;
+- relevant verification, decision, and archive modules from `docs/roadmaps/standard/`.
+{{/if}}
+
+If planning text and source disagree, trust source and record the discrepancy.
+
+## Read the contract
+
+Extract:
+
+- every claimed completed item;
+- observable acceptance criteria;
+- non-goals;
+- owned and forbidden files;
+- required validation;
+- dependencies and release gates;
+- exact old identifiers or paths expected to disappear;
+- exact new behavior expected to exist.
+{{#if roadmapIntegration}}
+- checkboxes already changed or proposed for change;
+- phase exit criteria;
+- direct-replacement, decision, deferral, and archive conditions.
+{{/if}}
+
+## Map the diff to acceptance items
+
+Inspect the changed-file inventory and targeted per-file diffs. For each acceptance item identify:
+
+- source files or diff hunks that implement it;
+- meaningful tests or manual evidence;
+- validation output;
+- missing behavior or unexplained scope changes.
+
+A changed file that maps to no acceptance item is possible scope creep. An acceptance item that maps to no source or validation evidence is not implemented.
+
+## Sweep for leftovers
+
+For remove, rename, replace, or standardization work:
+
+1. Enumerate all repository matches before or during the audit, including tests, fixtures, docs, generated-adjacent files, configuration, scripts, and examples.
+2. Classify every remaining match as required, historical, generated, unrelated, or a violation.
+3. Re-run the same searches after fixes.
+4. Require zero violating matches before accepting a complete replacement.
+
+Search for more than text when relevant:
+
+- imports and exports;
+- contract fields and schemas;
+- persistence columns, indexes, jobs, or migrations;
+- routes, commands, navigation, labels, settings, and feature flags;
+- fallbacks, adapters, dual reads, dual writes, and compatibility branches;
+- tests that still imply old behavior;
+- active documentation that instructs maintainers to preserve the old path.
+
+## Validate
+
+Run the repository's required verification commands. Prefer narrow checks while diagnosing and the required broad checks before the final verdict.
+
+Record:
+
+- exact command;
+- pass, fail, or not run;
+- relevant failure output;
+- whether the checked commit or worktree matches the audited diff.
+
+Missing or stale validation cannot support completion.
+
+## Build the gap report
+
+Use this table:
+
+```md
+| Acceptance item | Verdict | Source evidence | Validation |
+| --- | --- | --- | --- |
+| `<item>` | IMPLEMENTED / PARTIAL / MISSING / CANNOT VERIFY / OUT OF SCOPE | `<file:line or diff hunk>` | `<command/result>` |
+```
+
+Definitions:
+
+- `IMPLEMENTED`: observable behavior and validation evidence satisfy the item.
+- `PARTIAL`: some implementation exists, but required behavior or proof is missing.
+- `MISSING`: no matching implementation exists.
+- `CANNOT VERIFY`: required source, environment, or validation evidence is unavailable.
+- `OUT OF SCOPE`: the item is explicitly excluded by the accepted contract.
+
+## Review quality and risk
+
+Audit for:
+
+- false or batch completion claims;
+- hidden TODOs and placeholders;
+- incorrect error or recovery behavior;
+- permission, security, privacy, concurrency, and data-integrity gaps;
+- tests that only mirror mocks, schemas, constants, defaults, snapshots, internal call counts, or framework behavior;
+- missing meaningful coverage at the observable boundary;
+- unrelated rewrites;
+- new duplication or source-of-truth conflicts;
+- compatibility paths not requested by the acceptance contract;
+- generated output changed without its source or source changed without regenerated output;
+- user changes overwritten or mixed into the implementation.
+
+{{#if roadmapIntegration}}
+## Roadmap completion and archive mode
+
+A roadmap item may be marked complete only after its audit verdict is `IMPLEMENTED` and its validation gate passes.
+
+A phase or whole roadmap may close only when:
+
+1. all required items are implemented or explicitly routed through accepted decisions;
+2. remaining open work has a named owner and does not hide required stable behavior;
+3. verification evidence is recorded;
+4. replacement work has zero violating leftovers;
+5. current-state and checkbox text match source reality;
+6. the roadmap standard's archive checklist passes;
+7. indexes and cross-references required by the standard are updated;
+8. archived text reads as history rather than active implementation instructions.
+
+Do not archive merely because the changed code compiles.
+{{else}}
+## Standalone completion mode
+
+The requested scope is complete only when every required item is `IMPLEMENTED`, required validation passes, and no blocking leftover or unexplained scope change remains. Partial and unverified items remain open in the final report.
+{{/if}}
+
+## Output
+
+```md
+# Audit Result: PASS / PASS WITH NOTES / NEEDS FIXES / BLOCKED
+
+## Scope Audited
+
+- Acceptance contract: `<identifier>`
+- Diff: `<identifier>`
+{{#if roadmapIntegration}}
+- Roadmap scope: `<path and phase/checklist>`
+{{/if}}
+
+## Acceptance Matrix
+
+| Item | Verdict | Evidence | Validation |
+| --- | --- | --- | --- |
+| ... | ... | ... | ... |
+
+## Leftover Sweeps
+
+- `<search>` — zero violations / remaining violations
+
+## Validation
+
+- `<command>` — pass / fail / not run
+
+## Findings
+
+### Blocking
+- ...
+
+### Completion Truth
+- ...
+
+### Correctness And Risk
+- ...
+
+### Validation And Coverage
+- ...
+
+## Minimal Fix Plan
+
+1. ...
+
+## Supported Completion Claims
+
+- `<claim>`
+
+## Claims That Must Remain Open
+
+- `<claim and reason>`
+{{#if roadmapIntegration}}
+
+## Roadmap State
+
+- May mark complete: `<items>`
+- Must remain unchecked: `<items>`
+- Archive readiness: `<ready / not ready and why>`
+{{/if}}
+```
+
+## Rules
+
+- Prefer source, diff, and command output over agent summaries.
+- An item without source and validation evidence is not implemented.
+- Lead with findings ordered by severity.
+- Do not broaden beyond the requested scope unless the diff itself did.
+- Do not fix issues during an independent audit unless the user explicitly requested implementation too.
+- Preserve an honest `NEEDS FIXES` verdict until completion state matches reality.

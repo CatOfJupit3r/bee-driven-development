@@ -1,0 +1,31 @@
+<!-- bee-driven-development:start -->
+## Bee-driven development
+
+Use the installed bee skills for delegated implementation, parallel reconnaissance, and independent review.
+
+- Load `.agents/skills/hive-orchestration/SKILL.md` when work decomposes into independent scout, research, builder, or guard packets.
+- Load `.agents/skills/lone-bee/SKILL.md` for one bounded implementation task owned by one strong worker and reviewed by one cheap guard.
+- Load `.agents/skills/task-slicing/SKILL.md` before delegating broad or ambiguous work.
+- Require `.agents/skills/agent-implementation-proof/SKILL.md` from every writing bee.
+- Use `.agents/skills/diff-verification/SKILL.md` for independent review after implementation.
+- Use `.agents/skills/feature-implementation-workflow/SKILL.md` to choose direct, hive, lone-bee, or verification mode.
+- Use `.agents/skills/implementation-audit/SKILL.md` before accepting broad completion claims.
+
+Keep architecture, packet boundaries, file ownership, integration decisions, and final verification in the root thread. Give each writable file to exactly one live bee at a time. Do not let the same agent make broad changes and independently certify them.
+
+{{#if roadmapIntegration}}
+### `koneko-roadmap-standard` integration
+
+- Begin roadmap work with `docs/roadmaps/standard.md`, the target roadmap, and only the smallest relevant modules under `docs/roadmaps/standard/`.
+- Treat roadmap acceptance criteria, non-goals, phase dependencies, and verification commands as the packet contract.
+- Do not mark roadmap checkboxes complete from code edits alone. Require implementation evidence and validation evidence.
+- When source code and roadmap current-state text disagree, trust source code and record the discrepancy.
+- Use the roadmap standard's decision and archive modules when work is deferred, superseded, rejected, or ready to archive.
+{{else}}
+### Standalone source of truth
+
+- Use the issue, specification, task brief, or user request as the acceptance contract.
+- Extract explicit goals, non-goals, dependencies, file boundaries, and validation before delegation.
+- Record completed, partial, blocked, and out-of-scope items in the final evidence report.
+{{/if}}
+<!-- bee-driven-development:end -->

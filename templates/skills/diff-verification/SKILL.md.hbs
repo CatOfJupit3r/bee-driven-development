@@ -1,0 +1,179 @@
+---
+name: diff-verification
+description: Skeptically review an agent-made branch, pull request, or diff against its packet and acceptance contract. Use a fresh guard bee or root reviewer after implementation.
+---
+
+# Diff Verification
+
+Use this skill after an implementation agent changes files. The goal is to verify what is actually true, not to summarize what the builder claimed.
+
+## Inputs
+
+Collect:
+
+1. The packet, issue, specification, or task brief that defines scope.
+2. The branch, pull request, commit range, or diff to review.
+3. The builder's completion report, when available.
+4. Command output from the builder, local checks, or CI.
+5. Repository instructions and task-domain skills.
+{{#if roadmapIntegration}}
+6. The target roadmap, selected phase or checklist scope, and the relevant verification or decision modules.
+{{/if}}
+
+If no completion report or validation evidence exists, proceed from the diff and acceptance contract but call the missing evidence a verification weakness.
+
+## Establish the review contract
+
+Extract:
+
+- claimed completed items;
+- observable acceptance criteria;
+- explicit non-goals;
+- required validation;
+- owned and forbidden files;
+- identifiers or behavior that should be added, removed, or preserved;
+- dependencies and release gates.
+{{#if roadmapIntegration}}
+- roadmap checkboxes changed or proposed for change;
+- phase exit criteria, deferrals, superseded work, and archive constraints.
+{{/if}}
+
+Do not let the builder's confidence influence the review contract.
+
+## Build an acceptance matrix
+
+Create a matrix before deciding a verdict:
+
+| Acceptance item | Evidence found | Validation | Verdict |
+| --- | --- | --- | --- |
+| `<behavior>` | `<file:line, diff hunk, or absence>` | `<command/result>` | satisfied / partial / not satisfied / cannot verify / out of scope |
+
+Do not infer satisfaction from intent, file names, or added tests. Require observable source or validation evidence.
+
+## Review for false completion
+
+Look specifically for:
+
+- completed claims without matching implementation;
+- validation claims without command output;
+- tests added but not run, or tests that assert only mocks, implementation wiring, static snapshots, schema declarations, defaults, or framework behavior;
+- acceptance criteria implemented only on the happy path;
+- error, permission, stale-state, cancellation, concurrency, or recovery behavior omitted where relevant;
+- TODOs, placeholders, dead controls, or fallback paths hidden behind completion claims;
+- scope creep and unrelated rewrites;
+- duplicated types, constants, schemas, or business rules instead of using repository owners;
+- unsafe casts, ignored errors, or validation bypasses;
+- old and new paths unintentionally coexisting after a replacement;
+- generated or configuration changes whose source was not updated;
+- missing cleanup, observability, accessibility, security, or data-integrity work required by the contract;
+- unrelated dirty-worktree changes accidentally included.
+
+Use `AGENTS.md` and applicable local skills for repository-specific conventions. Do not invent conventions that are not present.
+
+## Check architecture fit
+
+Confirm that the implementation:
+
+- follows established module and ownership boundaries;
+- updates shared or public contracts before consumers when required;
+- places validation at untrusted boundaries;
+- preserves one source of truth for closed sets, schemas, configuration, and business rules;
+- separates persistence, service, API, and UI concerns according to the repository's patterns;
+- includes meaningful behavior tests at the narrowest useful boundary;
+- avoids compatibility or fallback code unless the acceptance contract explicitly requires it;
+- keeps security, privacy, permissions, failure recovery, and observability consistent with affected behavior.
+
+## Decide a verdict
+
+Use these strict labels:
+
+- `PASS`: all required criteria are satisfied and validation evidence is adequate.
+- `PASS WITH NOTES`: shippable; only genuinely optional or non-blocking observations remain.
+- `NEEDS FIXES`: a required criterion, validation gate, scope boundary, or completion claim is wrong or incomplete.
+- `BLOCKED`: the required diff, acceptance contract, source context, or validation evidence is unavailable.
+
+Do not return `PASS` when required validation output is missing.
+
+## Produce the smallest fix plan
+
+For every finding include:
+
+- severity;
+- exact evidence;
+- why it matters;
+- the smallest safe fix;
+- whether the same builder can fix it mechanically or the root must decide it;
+- validation required after the fix.
+
+Do not broaden the review into unrelated cleanup.
+
+## Output format
+
+```md
+# Verification Result: PASS / PASS WITH NOTES / NEEDS FIXES / BLOCKED
+
+## Scope Reviewed
+
+- Acceptance contract: `<identifier>`
+- Diff: `<identifier>`
+{{#if roadmapIntegration}}
+- Roadmap and phase: `<path and scope>`
+{{/if}}
+
+## Acceptance Matrix
+
+| Item | Evidence | Validation | Verdict |
+| --- | --- | --- | --- |
+| ... | ... | ... | ... |
+
+## Validation Evidence
+
+- `<command>`: pass / fail / not provided
+
+## Findings
+
+### Blocking
+- ...
+
+### Correctness And Regression Risk
+- ...
+
+### Scope And Completion Truth
+- ...
+
+### Validation And Tests
+- ...
+
+### Maintainability And Conventions
+- ...
+
+## Minimal Fix Plan
+
+1. ...
+
+## Claims Supported By Evidence
+
+- `<claim>`
+
+## Claims That Must Wait
+
+- `<claim and reason>`
+{{#if roadmapIntegration}}
+
+## Roadmap State
+
+- May mark complete: `<checkboxes>`
+- Must remain unchecked: `<checkboxes and reasons>`
+{{/if}}
+```
+
+## Guard rules
+
+- Be skeptical, not adversarial.
+- Review the actual diff, not only the completion report.
+- Lead with findings ordered by severity and cite exact files and lines.
+- Do not edit files during an independent guard pass.
+- Do not leak the builder's intended answer into the guard prompt.
+- Do not broaden beyond the packet unless the diff itself changed unrelated code.
+- If no actionable findings remain, say so explicitly and describe the evidence checked.
+- A second guard is for re-review after fixes, not a redundant confidence vote.

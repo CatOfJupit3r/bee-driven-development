@@ -1,0 +1,200 @@
+---
+name: task-slicing
+description: Split broad implementation work into small, evidence-backed bee packets before writing code. Use when a task spans multiple packages or surfaces, has several acceptance items, or should be delegated across scout, research, builder, and guard bees.
+---
+
+# Task Slicing
+
+Use this skill before implementation when the requested scope is too broad for one safe agent pass. The goal is to produce packets that can be implemented, validated, and reviewed independently.
+
+## When to use
+
+Use task slicing when:
+
+- the task touches multiple packages, features, routes, contracts, or UI surfaces;
+- the acceptance contract contains more than two or three meaningful implementation items;
+- several independent evidence-gathering or writing packets exist;
+- one worker would need a large, growing context to reconstruct the whole task;
+- prior work claimed completion without enough evidence;
+- cost or context limits make one giant implementation pass risky.
+
+Do not use this skill for tiny, single-file fixes.
+
+## Establish ground truth
+
+Read before slicing:
+
+1. `AGENTS.md`.
+2. The issue, specification, task brief, or other acceptance contract.
+3. The current source and tests relevant to the requested scope.
+4. Only the skill files needed by the work.
+{{#if roadmapIntegration}}
+5. `docs/roadmaps/standard.md`, the target roadmap, and only the relevant modules under `docs/roadmaps/standard/`.
+{{/if}}
+
+If planning text conflicts with source code, trust source code and record the discrepancy.
+
+## Extract the task contract
+
+Extract:
+
+- incomplete implementation items;
+- observable acceptance criteria;
+- dependencies and ordering constraints;
+- exact files or product surfaces in scope;
+- non-goals and forbidden rewrites;
+- validation commands and manual evidence requirements;
+- identifiers, routes, fields, or concepts that must be added, changed, or removed.
+{{#if roadmapIntegration}}
+- roadmap phase exit criteria and the exact checkboxes that may change after validation;
+- named decisions, deferrals, superseded work, and archive constraints.
+{{/if}}
+
+Do not pull optional future ideas into the implementation path.
+
+## Slice into atomic packets
+
+A good packet has:
+
+- one observable outcome;
+- a small, explicit file surface;
+- one writer for every writable file;
+- acceptance criteria that can be proved independently;
+- narrow validation commands;
+- no hidden dependency on later packets;
+- clear non-goals;
+- an executor recommendation;
+- a statement of what completion evidence permits the root to claim.
+
+Use this shape:
+
+```md
+### Packet 1: <bounded outcome>
+
+**Goal:** <observable result>
+**Executor:** `builder_bee`, `lone_worker`, root, or read-only bee
+
+**Likely files:**
+- `<path>`
+
+**Acceptance criteria:**
+- <observable behavior>
+- <observable behavior>
+
+**Validation:**
+- `<narrow command>`
+- <specific test or manual evidence>
+
+**Do not touch:**
+- <boundary>
+- <boundary>
+
+**Completion evidence permits:**
+- <exact claim or state transition>
+```
+
+Avoid packets such as:
+
+```md
+Implement the whole feature and polish it.
+```
+
+## Choose an executor
+
+| Work type | Preferred owner |
+| --- | --- |
+| Architecture, public contract, persistent model, trust boundary | Root owns the decision; delegate bounded evidence gathering |
+| Read-only repository mapping | `scout_bee` |
+| Version-sensitive external research | `research_bee` |
+| Mechanical implementation with a small file surface | `builder_bee` |
+| One coherent but reasoning-heavy implementation unit | `lone_worker` |
+| Independent final review | Fresh `guard_bee` or `lone_guard` |
+| Formatting, generation, dependency mutation | Root or one serialized writer after other writers stop |
+
+Default hive loop:
+
+1. Root creates the slice, ownership map, and risk plan.
+2. Scout and research bees gather independent evidence when needed.
+3. One builder implements one bounded packet with `agent-implementation-proof`.
+4. Narrow validation runs.
+5. A fresh guard reviews the diff with `diff-verification`.
+6. The same builder thread fixes concrete findings through a delta packet.
+7. Root runs final validation and decides completion.
+
+Use `lone-bee` instead when the requested work is one coherent sequential packet rather than a real hive.
+
+## Define verification gates
+
+Each packet must include:
+
+- the narrowest relevant type, lint, build, test, or validation command available in the repository;
+- broader checks only when the change crosses boundaries;
+- the exact behavioral test surface when tests are needed;
+- specific manual QA steps only when automation is insufficient;
+- the evidence required before the root may call the packet complete.
+{{#if roadmapIntegration}}
+- whether any roadmap checkbox may be marked after the packet passes, or whether it must remain unchecked until a later release gate.
+{{/if}}
+
+Never allow completion state to change from code edits alone.
+
+## Produce a handoff prompt
+
+For each writing packet, produce a copy-paste-ready prompt:
+
+```md
+Implement ONLY this packet: <packet name>
+
+Required reading:
+- `AGENTS.md`
+- `<applicable skill files>`
+{{#if roadmapIntegration}}
+- `<roadmap path>`
+- `<relevant roadmap standard modules>`
+{{/if}}
+
+Scope:
+- <specific item>
+
+Ownership:
+- May edit: <exact files>
+- Must not touch: <boundaries>
+
+Hard constraints:
+- Do not broaden scope.
+- Do not rewrite unrelated code.
+- Reuse existing patterns before creating abstractions.
+- Do not claim completion unless validation passes.
+
+Validation:
+- Run `<narrow commands>`.
+- Include exact command results in the completion report.
+
+Completion report:
+- changed files and why;
+- acceptance items satisfied, partial, or not satisfied;
+- commands actually run;
+- remaining risks and blockers.
+```
+
+## Output
+
+Return:
+
+1. Task-contract summary.
+2. Atomic packet list in recommended order.
+3. Ownership and serialization notes.
+4. Executor recommendation for each packet.
+5. Validation gates.
+6. Copy-paste prompts for the next one to three packets.
+7. Claims or state changes that must wait for later verification.
+
+## Rules
+
+- Keep packets small enough for safe execution and independent review.
+- Prefer current source and tests over planning claims.
+- Separate implementation from verification.
+- Do not let one agent make broad changes and independently certify them.
+- Preserve non-goals and intentional deferrals.
+- If work is partly implemented, slice only the real missing work.
+- Keep each packet's knowledge capsule flat; do not append the history of every prior packet.
