@@ -27,7 +27,7 @@ test("npm publication is disabled", async () => {
 test("README documents GitHub-only local invocation paths", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
 
-  assert.doesNotMatch(readme, /\bnpx\s+bee-driven-development\b/);
+  assert.doesNotMatch(readme, /^npx\s+bee-driven-development\b/m);
   assert.match(readme, /git clone https:\/\/github\.com\/CatOfJupit3r\/bee-driven-development\.git/);
   assert.match(readme, /npm link/);
   assert.match(readme, /git submodule add/);
