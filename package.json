@@ -1,8 +1,13 @@
 {
   "name": "bee-driven-development",
   "version": "0.1.0",
+  "private": true,
   "description": "Interactive installer for evidence-backed multi-agent development workflows.",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CatOfJupit3r/bee-driven-development.git"
+  },
   "bin": {
     "bee-driven-development": "./src/cli.ts"
   },
@@ -16,7 +21,8 @@
     "start": "node src/cli.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm test",
+    "prepublishOnly": "node -e \"console.error('npm publishing is disabled. Use a local GitHub checkout instead.'); process.exit(1)\""
   },
   "keywords": [
     "agents",
