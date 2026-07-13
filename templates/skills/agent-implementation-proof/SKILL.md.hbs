@@ -1,0 +1,177 @@
+---
+name: agent-implementation-proof
+description: Require evidence-backed completion reports from builder bees or any implementation agent. Use when delegated work spans files, changes completion state, or may otherwise be overstated.
+---
+
+# Agent Implementation Proof
+
+Use this skill whenever an implementation agent is expected to change files and report completion. The purpose is to replace confidence-based claims with reviewable file evidence, command evidence, and explicit incomplete work.
+
+## Core rule
+
+An agent may not claim work is done unless it provides evidence that another agent or human can inspect.
+
+Unsupported claims include:
+
+- "done";
+- "implemented";
+- "all tests pass";
+- "the packet is complete";
+- "I fixed everything".
+
+These claims are permitted only when paired with exact changed-file evidence and validation evidence.
+
+## Required delegation block
+
+Include this block in every writing packet:
+
+```md
+Proof requirements:
+
+Do not say "done", "implemented", "completed", "all tests pass", or update completion state unless you include evidence.
+
+Your final report must include:
+
+1. Acceptance items touched
+   - original item text or identifier
+   - status: implemented / partially implemented / not implemented
+   - evidence: changed files and relevant symbols or lines
+   - validation: exact command and result
+
+2. Commands actually run
+   - command
+   - pass / fail / not run
+   - relevant output or failure excerpt
+
+3. Diff summary
+   - files changed and why
+   - notable additions
+   - notable deletions
+   - unrelated pre-existing changes observed
+
+4. Things not done
+   - incomplete acceptance items
+   - blockers
+   - follow-up needed
+
+If validation was not run, write exactly: "Validation not run" and explain why.
+If an item is too large or blocked, report it as partial or not implemented.
+```
+
+{{#if roadmapIntegration}}
+Also require:
+
+```md
+5. Roadmap state
+   - checkboxes that may be marked complete
+   - checkboxes that must remain unchecked and why
+   - decisions, deferrals, or supersession records that need updates
+```
+{{/if}}
+
+## Completion policy
+
+An acceptance item may be called complete only when all are true:
+
+1. The implementation exists in source.
+2. Its observable acceptance criteria are satisfied.
+3. The narrowest relevant validation passed, or specific manual evidence was recorded.
+4. The agent reports the exact validation result.
+5. No known blocker remains for that item.
+6. The diff stays inside the packet's owned scope, or explains every exception.
+
+Do not batch-certify an entire packet because some code changed. Evaluate each item independently.
+
+{{#if roadmapIntegration}}
+A roadmap checkbox may change from `[ ]` to `[x]` only when the same conditions hold and the roadmap standard permits that state transition. A completed implementation packet does not automatically satisfy a later phase, release, direct-replacement, or archive gate.
+{{/if}}
+
+## Validation strategy
+
+Prefer the narrowest repository-defined checks first:
+
+- a package or module type check;
+- a focused lint command;
+- the smallest relevant behavioral test;
+- a targeted build or generated-output check;
+- a specific manual QA path when automation cannot prove the behavior.
+
+Broaden validation only when changes cross packages, contracts, generated artifacts, runtime boundaries, or release gates.
+
+Validation evidence must identify what actually ran. "CI should pass" and "tests look fine" are not evidence.
+
+## Completion report template
+
+```md
+## Completion Report
+
+### 1. Acceptance Items Touched
+
+- `<original item or identifier>`
+  - Status: implemented / partially implemented / not implemented
+  - Evidence: `<files, symbols, or lines>`
+  - Validation: `<command and result>`
+
+### 2. Commands Actually Run
+
+```text
+<command>
+```
+
+Result: pass / fail / not run
+Relevant output:
+
+```text
+<output excerpt>
+```
+
+### 3. Diff Summary
+
+- Added: `<summary>`
+- Modified: `<summary>`
+- Deleted: `<summary>`
+- Pre-existing unrelated changes: `<none or list>`
+
+### 4. Things Not Done
+
+- `<incomplete item, blocker, or follow-up>`
+
+{{#if roadmapIntegration}}
+### 5. Roadmap State
+
+- May mark complete: `<items>`
+- Must remain unchecked: `<items and why>`
+- Decision/archive updates: `<none or details>`
+
+### 6. Remaining Risk
+{{else}}
+### 5. Remaining Risk
+{{/if}}
+
+- `<risk or none>`
+```
+
+## Reviewer checklist
+
+Reject a completion report when:
+
+- it claims validation passed without commands and results;
+- it maps an acceptance item to no changed source or meaningful evidence;
+- it says validation was skipped but still claims completion;
+- it uses vague phrases instead of acceptance-criterion evidence;
+- it changes unrelated files without explanation;
+- it hides failed checks, TODOs, blockers, or partial behavior;
+- it reviews only its own prose instead of the actual diff;
+- it treats a test file's existence as proof that the test passed.
+{{#if roadmapIntegration}}
+- it changes roadmap checkboxes without matching implementation and validation evidence;
+- source state and roadmap state are left inconsistent.
+{{/if}}
+
+## Rules
+
+- Evidence beats confidence.
+- Failed validation is useful information and must be reported honestly.
+- Partial work remains partial.
+- Preserve unrelated user changes.
+- A writing agent must not independently certify broad architecture or its own broad diff; send the result to a fresh guard.

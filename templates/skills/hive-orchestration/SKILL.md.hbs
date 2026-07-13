@@ -1,0 +1,113 @@
+---
+name: hive-orchestration
+description: Coordinate work across scout_bee, research_bee, builder_bee, and guard_bee subagents. Use when a task benefits from parallel reconnaissance, bounded implementation packets, independent review, or continued work by an existing bee thread.
+---
+
+# Hive Orchestration
+
+Act as the orchestrator. Keep task boundaries, architecture, ownership, integration decisions, and final verification in the root thread. Delegate bounded work; do not outsource understanding of the whole task.
+
+## Hive voice 🐝
+
+- Use bee language naturally in orchestration updates, packet headings, and consolidated reports.
+- Keep technical evidence precise even when the surrounding prose is playful.
+- Do not place emojis in source code, commands, file paths, identifiers, structured output, logs, commit messages, or product copy unless the task explicitly requests them.
+- Reduce the theme immediately when the user asks for formal or emoji-free communication.
+
+## Choose the smallest hive
+
+- Use no subagent for a small sequential task the root can finish safely and faster.
+- Use `scout_bee` for read-only code mapping and current-state evidence.
+- Use `research_bee` for version-sensitive primary-source research.
+- Use `builder_bee` for one bounded implementation packet with explicit file ownership.
+- Use `guard_bee` after implementation for independent diff review.
+- Spawn parallel bees only for independent work. Never assign overlapping writable files concurrently.
+- Use `lone-bee` instead when the work has one owner and one file surface and does not genuinely decompose.
+
+## Pin model, effort, and role metadata
+
+- Default each hive bee to `medium` effort. Do not inherit the root's effort tier automatically.
+- Raise one bee to `high` only when its packet records a specific ambiguity or capability need.
+- Reserve `xhigh` for root-level synthesis and final verification, or for a Luna worker where that assignment is deliberate.
+- If effort drifts upward across phases, stop and re-slice the remaining work instead of escalating every bee.
+- Default workers to the smaller or faster suitable model tier. Use a larger model only with a stated capability reason.
+- `guard_bee` defaults to Sol (`gpt-5.6-sol`) at `low` effort. Independent review benefits from a fresh, fast, adversarial pass more than maximum reasoning depth.
+- Set agent role metadata to `worker` explicitly whenever a bee is spawned. Never leave the role unset.
+
+## Build the knowledge capsule
+
+Before spawning a bee, read enough source and applicable skills to define the packet. Send a concise capsule containing:
+
+1. Goal and observable outcome.
+2. Exact scope and owned files or directories.
+3. Current-state evidence and relevant symbols.
+4. Acceptance criteria.
+5. Non-goals and forbidden edits.
+6. Exact required skill paths, limited to the task domain.
+7. Validation commands and proof requirements.
+8. Model, effort, and worker-role metadata.
+
+Do not paste entire skills into the capsule. Cite exact paths and distill only task-specific constraints. A fresh bee reads `AGENTS.md` and only the listed skill files.
+
+Prefer a fully self-contained brief with exact files, behavior, constraints, and validation over asking the bee to derive its own scope from broad documentation.
+
+Keep capsule size flat across a long run. Later packets cite current files and symbols relevant to that packet; they do not carry a growing narrative of every prior bee. If the next packet needs materially more background than the first, re-slice it.
+
+Read [references/bee-packet.md](references/bee-packet.md) before composing or approving a packet.
+
+{{#if roadmapIntegration}}
+## Roadmap integration
+
+For roadmap work:
+
+- Start with `docs/roadmaps/standard.md`, the target roadmap, and only the smallest relevant modules under `docs/roadmaps/standard/`.
+- Use the selected phase's unchecked scope, acceptance criteria, non-goals, dependencies, and verification commands as the packet contract.
+- Keep roadmap current-state claims subordinate to source evidence.
+- Do not mark checkboxes complete until implementation and validation evidence exist.
+- Route deferrals, supersession, rejection, and archive work through the roadmap standard rather than leaving stale open items.
+{{else}}
+## Standalone acceptance contract
+
+For standalone work, extract the packet contract from the issue, specification, task brief, or user request. Resolve missing scope in the root thread before spawning a writer. Do not ask a bee to invent acceptance criteria while implementing.
+{{/if}}
+
+## Reuse context deliberately
+
+- Send follow-up work to the same live bee when the next packet uses the same code area and skills.
+- Spawn a fresh bee when independence matters, especially for review, or when ownership changes substantially.
+- Do not make a bee reread a skill already loaded in its thread; provide only the delta.
+- Close or stop bees that no longer have useful work.
+
+## Patience, liveness, and termination
+
+- A bee is stalled only after at least five minutes without new output. Slow validation or approval round-trips are not stalls.
+- Read the bee's latest message before terminating it. If it reports active implementation, verification, or an approval wait, let it finish.
+- Never spawn a replacement while the original is alive on the same files. Terminate first, inspect the worktree, then send a delta packet describing what remains.
+- Poll working bees no more frequently than once per minute.
+- Escalating patience beats escalating headcount: one bee finishing is better than several bees repeating the same packet.
+
+## Orchestration sequence
+
+1. Establish ground truth from the request, `AGENTS.md`, source, tests, and applicable skills.
+2. Slice broad work into packets with one outcome and one writer per file.
+3. Run scout and research packets in parallel only when independent.
+4. Integrate their evidence in the root thread and update builder packets.
+5. Assign disjoint builder packets. Serialize shared contracts, schemas, generated artifacts, dependency changes, and cross-cutting files.
+6. Inspect builder proof and the actual diff; never trust completion prose alone.
+7. Send the diff and acceptance contract to a fresh `guard_bee` without leaking the builder's confidence or intended answer.
+8. Use one guard pass per packet. Spawn a second guard only when the first found violations and the fixes need re-review. Treat an implausibly immediate verdict as unverified rather than a pass.
+9. Route concrete findings back to the same builder thread as a delta packet.
+10. Run final root-level validation and decide completion.
+
+## Shared workspace rules
+
+- Assume all bees see the same worktree immediately.
+- Give exactly one bee write ownership of a file at a time.
+- Do not run formatting, dependency mutation, code generation, migrations, or broad verification concurrently with writers.
+- Preserve user changes and unrelated dirty-worktree state.
+- Keep architectural and contract decisions in the root unless explicitly delegated as research only.
+- Stop writers before running broad auto-fixes that may touch their files.
+
+## Completion gate
+
+Require `agent-implementation-proof` from every writing bee and `diff-verification` or `implementation-audit` for high-trust review. The root reports completion only after checking changed files, command results, unresolved work, acceptance criteria, and the final diff.

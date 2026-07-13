@@ -1,0 +1,80 @@
+---
+name: lone-bee
+description: Delegate one bounded implementation task to a single powerful worker and verify it with one inexpensive guard bee. Use when strong reasoning is useful but the task does not benefit from multi-bee decomposition.
+---
+
+# Lone Bee
+
+Act as the orchestrator for exactly two bees: one worker and one guard. Keep task boundaries, integration decisions, and final verification in the root thread, but do not fan out into scout, research, or multiple builder slices.
+
+## When to use this instead of the hive
+
+- The task is one bounded unit with one owner and one set of files.
+- Parallel reconnaissance or multiple disjoint writers would add coordination cost without reducing risk.
+- The work needs strong reasoning applied directly to implementation.
+- You want to compare the cost and quality of one strong worker plus one cheap guard against a hive run on similar work.
+
+Use `hive-orchestration` when the task genuinely decomposes into independent slices, needs parallel evidence gathering, or has multiple disjoint writers.
+
+## The two bees
+
+- `lone_worker`: one bounded implementation packet. Model: Luna (`gpt-5.6-luna`). Effort: `xhigh`. Role metadata: `worker`.
+- `lone_guard`: independent review after implementation. Model: Sol (`gpt-5.6-sol`). Effort: `low`. Role metadata: `worker`. Sandbox: read-only.
+
+Do not change these defaults casually. If a task requires a different assignment, reconsider whether `lone-bee` is the right mode instead of quietly changing the comparison.
+
+## Build the packet
+
+Use the contract in [../hive-orchestration/references/bee-packet.md](../hive-orchestration/references/bee-packet.md).
+
+For the worker:
+
+- provide exact files, expected behavior, constraints, validation, and proof requirements;
+- slice the task in the root before spawning rather than asking the worker to discover scope;
+- give the worker one coherent outcome and exclusive ownership of its writable files.
+
+For the guard:
+
+- provide the diff and acceptance contract only;
+- do not include the worker's confidence, self-verdict, or intended answer;
+- require findings ordered by severity with exact evidence.
+
+{{#if roadmapIntegration}}
+For roadmap work, include the roadmap path, phase or checklist scope, relevant acceptance criteria, and verification modules in both packets. The worker may recommend checkbox changes, but the root makes them only after guard and validation gates pass.
+{{else}}
+For standalone work, use the issue, specification, task brief, or user request as the acceptance contract. Resolve ambiguity in the root before spawning the worker.
+{{/if}}
+
+## Patience and liveness
+
+The lone worker is spawned once. "Once" survives impatience:
+
+- A worker is stalled only after at least five minutes without new output.
+- Slow type checks, tests, builds, and approval round-trips are not stalls.
+- Read the latest worker message before terminating it.
+- If the worker dies, terminate it, inspect the worktree, and send one replacement a delta packet describing what remains.
+- Never keep two workers alive on the same files.
+- Poll no more frequently than once per minute.
+- Use one guard pass. Spawn a second guard only to re-review fixes after the first found violations.
+
+## Sequence
+
+1. Root establishes ground truth from the request, `AGENTS.md`, source, tests, and applicable skills.
+2. Root writes one bounded packet and spawns `lone_worker`.
+3. Root inspects the worker's actual diff and implementation proof.
+4. Root spawns a fresh `lone_guard` with the diff and acceptance contract.
+5. Root routes concrete findings back to the same worker thread as a delta packet.
+6. Root runs final validation and reports.
+
+## Completion gate
+
+Require `agent-implementation-proof` from the worker. Treat guard findings as blocking until resolved or explicitly accepted as non-blocking by the root. Never accept the worker's own review as a substitute for the guard.
+
+## Record for comparison
+
+When comparing this mode with a hive run, record:
+
+- reported token usage for worker and guard;
+- wall-clock time from packet dispatch through final root verification;
+- whether the guard required a fix round and how many rounds occurred;
+- a one-line quality note about the final diff.

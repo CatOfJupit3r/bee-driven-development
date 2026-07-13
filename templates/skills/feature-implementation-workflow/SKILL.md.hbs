@@ -1,0 +1,218 @@
+---
+name: feature-implementation-workflow
+description: Choose and run the right evidence-backed implementation mode for a feature, refactor, migration, or substantial task. Covers root execution, hive orchestration, lone-bee execution, validation, independent review, and completion reporting.
+---
+
+# Feature Implementation Workflow
+
+Use this workflow for substantial implementation requests. The root establishes the acceptance contract, chooses the smallest safe execution mode, loads only relevant skills, validates incrementally, and decides completion from evidence.
+
+## Entry point
+
+Collect:
+
+1. The issue, specification, task brief, or user request.
+2. The exact implementation scope or acceptance items requested.
+3. Relevant source, tests, and repository instructions.
+4. Optional execution preference:
+   - root implementation;
+   - hive implementation;
+   - lone-bee implementation;
+   - plan or slice only;
+   - verification only;
+   - mixed workflow.
+{{#if roadmapIntegration}}
+5. The roadmap path and phase, packet, or checkbox scope.
+{{/if}}
+
+## Choose the right mode
+
+### Root implementation
+
+Use direct root execution when the task is small, sequential, low-risk, and does not benefit from delegated context.
+
+### Hive implementation
+
+Load `hive-orchestration` and `task-slicing` when:
+
+- work genuinely decomposes into independent packets;
+- several read-only reconnaissance or research streams can run concurrently;
+- multiple writers can own disjoint files;
+- the task crosses packages, architectural layers, or product surfaces;
+- one broad agent pass would be difficult to verify.
+
+### Lone-bee implementation
+
+Load `lone-bee` when:
+
+- the task is one coherent bounded unit;
+- it has one owner and one file surface;
+- strong delegated reasoning is useful;
+- a hive would add coordination without useful parallelism.
+
+### Verification only
+
+Load `diff-verification` when another agent, branch, or pull request already claims implementation.
+
+### Plan or slice only
+
+Load `task-slicing` and stop before edits when the requested output is a packet plan, ownership map, or handoff.
+
+Use `agent-implementation-proof` for every writing bee regardless of mode.
+
+## Establish the acceptance contract
+
+Read `AGENTS.md`, the requested scope, relevant source, and relevant tests. Extract:
+
+- observable goals;
+- incomplete items;
+- non-goals and forbidden changes;
+- dependencies and ordering constraints;
+- existing implementation that must be reused or preserved;
+- expected error, permission, stale-state, recovery, accessibility, security, and observability behavior where applicable;
+- required validation.
+{{#if roadmapIntegration}}
+- the target roadmap's current-state evidence, phase scope, exit criteria, acceptance criteria, decisions, and verification requirements;
+- checkboxes already complete, which should be skipped unless the request is an audit;
+- release, direct-replacement, and archive gates that outlive one implementation packet.
+{{/if}}
+
+If planning text conflicts with source, trust source and record the discrepancy.
+
+## Load skills lazily
+
+Load only the smallest useful set:
+
+| Work type | Skill |
+| --- | --- |
+| Parallel or multi-packet delegation | `hive-orchestration` |
+| One strong worker plus one cheap guard | `lone-bee` |
+| Broad scope that needs packet boundaries | `task-slicing` |
+| Any delegated writer | `agent-implementation-proof` |
+| Independent branch or diff review | `diff-verification` |
+| Final acceptance audit | `implementation-audit` |
+| Repository-specific domain work | The relevant local skill named by `AGENTS.md` |
+
+Do not front-load the entire skill inventory into the root or bee context.
+
+## Explore relevant source
+
+For a hive, use a bounded `scout_bee` packet to locate paths, symbols, patterns, tests, and current-state evidence. Ask for pointers and one-line facts rather than file contents.
+
+For lone-bee or root execution, the root performs targeted reads before dispatching or editing so the worker is not asked to discover its own scope.
+
+Prefer existing patterns over new abstractions. Protect shipped behavior and unrelated user changes.
+
+## Slice or implement
+
+### Broad scope
+
+Use `task-slicing` before any writer starts. Define:
+
+- packet order;
+- exact write ownership;
+- serialized shared files and generated artifacts;
+- acceptance and validation per packet;
+- scout, research, builder, and guard assignments;
+- completion claims that remain blocked until later packets.
+
+### Direct or lone packet
+
+Implement in dependency order appropriate to the repository. A common order is:
+
+1. public contracts, schemas, or configuration owners;
+2. persistence and core domain behavior;
+3. services or application logic;
+4. API or transport boundaries;
+5. client state and UI;
+6. meaningful tests;
+7. documentation or planning state explicitly required by the contract.
+
+Do not create intermediate compatibility paths, placeholders, or dead controls unless the acceptance contract explicitly requires them.
+
+## Validate incrementally
+
+After each meaningful packet or direct unit, run the narrowest relevant repository-defined validation:
+
+- targeted type or compile check;
+- focused lint;
+- the closest meaningful behavioral tests;
+- a generated-output or configuration check;
+- a specific manual QA path when automation is insufficient.
+
+Broaden only when the change crosses boundaries. Do not accumulate validation debt across packets.
+
+Do not run broad formatting, code generation, dependency mutation, or release checks concurrently with live writers.
+
+## Independent review
+
+After implementation:
+
+1. Inspect the writer's proof and actual diff in the root.
+2. Send the diff and acceptance contract to a fresh guard using `diff-verification`.
+3. Do not include the writer's confidence or intended verdict.
+4. Route concrete findings back to the same writer as a delta packet.
+5. Re-review only when the first guard found violations whose fixes need confirmation.
+6. Run final root validation after all writers stop.
+
+## Update completion state
+
+An item is complete only when implementation, acceptance, validation, and review evidence agree.
+
+{{#if roadmapIntegration}}
+Mark roadmap checkboxes one at a time only after their proof gates pass. Do not infer a whole phase, release group, replacement, or archive gate from one completed packet. Leave blocked or partial items unchecked and record decisions or deferrals through the roadmap standard.
+{{else}}
+Record each acceptance item as implemented, partial, blocked, skipped, or out of scope. Do not turn partial implementation into a broad completion claim.
+{{/if}}
+
+## Final validation checkpoint
+
+Run the repository's broadest required checks only after the selected scope is integrated and no writers are active. Include tests when the acceptance contract requires behavior across boundaries.
+
+If validation cannot run, state exactly what was not run and why. Missing validation cannot support completion.
+
+## Evidence-backed report
+
+```md
+## Completion Report
+
+### Implemented
+- `<item>` — evidence: `<files/symbols>`, validation: `<command/result>`
+
+### Already Present Or Skipped
+- `<item>` — reason: `<source evidence or scope rule>`
+
+### Partial, Blocked, Or Not Done
+- `<item>` — reason: `<gap or blocker>`
+
+### Commands Run
+- `<command>` — pass / fail / not run
+
+### Independent Review
+- Verdict: `<result>`
+- Findings fixed: `<summary>`
+- Remaining findings: `<none or details>`
+
+{{#if roadmapIntegration}}
+### Roadmap Updates
+- Marked complete: `<checkboxes>`
+- Left unchecked: `<checkboxes and why>`
+- Decision/archive changes: `<none or details>`
+{{else}}
+### Acceptance Contract State
+- Satisfied: `<items>`
+- Still open: `<items and why>`
+{{/if}}
+
+### Remaining Risk
+- `<risk or none>`
+```
+
+## Rules
+
+- Prefer small, evidence-backed packets over giant implementations.
+- Keep one writer per file at a time.
+- Reuse a live builder thread for related fixes so it retains context.
+- Never let the same agent make broad changes and independently certify them.
+- Trust source and command output over optimistic summaries.
+- Preserve unrelated changes and state them explicitly in the report.

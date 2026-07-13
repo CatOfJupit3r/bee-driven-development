@@ -1,0 +1,102 @@
+# Bee Packet Contract
+
+Use this template for a fresh bee. Remove unused sections and keep the packet specific.
+
+```md
+Role: <scout_bee | research_bee | builder_bee | guard_bee>
+Agent role metadata: worker (always set explicitly)
+
+Model: <smaller/faster suitable model by default | larger model with reason>
+Model reason (only if larger): <specific capability this packet needs>
+
+Effort: <medium by default | high with reason | xhigh only for a deliberate Luna worker>
+Effort reason (only if high): <specific ambiguity or complexity>
+
+Goal:
+- <one observable outcome>
+
+Why this packet exists:
+- <brief task context and dependency on other packets>
+
+{{#if roadmapIntegration}}
+Roadmap scope:
+- Roadmap: `<path>`
+- Phase or checklist scope: `<scope>`
+- Applicable acceptance criteria: `<references>`
+{{/if}}
+
+Current-state evidence:
+- `<path:line or symbol>` - <what is true now>
+- Cite pointers only. Do not carry forward a running history of prior bees.
+
+Ownership:
+- May read: <scope>
+- May edit: <exact files/directories, or none>
+- Must not touch: <boundaries>
+
+Required reading:
+- `AGENTS.md`
+- `<only applicable skill paths>`
+{{#if roadmapIntegration}}
+- `docs/roadmaps/standard.md`
+- `<target roadmap and only the relevant standard modules>`
+{{/if}}
+
+Knowledge capsule:
+- <task-specific invariant>
+- <existing pattern to reuse>
+- <schema, contract, type, or configuration owner to import from>
+- <known pitfall>
+
+Acceptance criteria:
+- <observable behavior>
+- <observable behavior>
+
+Validation:
+- `<exact narrow command>`
+- <specific test or manual evidence when automation is insufficient>
+
+Proof requirements:
+- List changed files and why each changed.
+- List commands actually run with pass/fail results.
+- State incomplete work, blockers, and remaining risk.
+- Do not claim completion when validation did not run or failed.
+{{#if roadmapIntegration}}
+- State which roadmap items may be marked complete and which must remain unchecked.
+{{/if}}
+```
+
+For a follow-up to the same bee, send only the delta:
+
+```md
+Prior packet context and loaded skills still apply.
+
+Delta goal:
+- <new bounded outcome>
+
+New evidence or review findings:
+- <finding>
+
+Ownership changes:
+- <changes or none>
+
+Validation delta:
+- <new command or unchanged>
+```
+
+## Packet quality check
+
+Reject or tighten a packet when:
+
+- its goal contains unrelated outcomes;
+- writable ownership overlaps another live bee;
+- it asks the bee to discover acceptance criteria itself;
+- it lists the whole skill inventory instead of exact task-domain skills;
+- validation is vague;
+- the same bee would implement and independently certify broad work;
+- the capsule duplicates full repository documentation;
+- no effort tier is stated;
+- `high` or a larger model has no specific reason;
+- `xhigh` is assigned casually outside a deliberate Luna worker;
+- current-state evidence is a running summary rather than scoped pointers;
+- agent role metadata is not explicitly `worker`.
