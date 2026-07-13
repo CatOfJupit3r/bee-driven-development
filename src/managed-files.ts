@@ -33,10 +33,10 @@ export function removeManagedBlock(
   const endIndex = content.indexOf(endMarker, startIndex);
   if (endIndex === -1) return ensureFinalNewline(content.trimEnd());
 
-  const before = content.slice(0, startIndex).trimEnd();
-  const after = content.slice(endIndex + endMarker.length).trimStart();
-  const remaining = [before, after].filter(Boolean).join("\n\n");
-  return ensureFinalNewline(remaining);
+  const before = content.slice(0, startIndex);
+  let after = content.slice(endIndex + endMarker.length);
+  if (before.endsWith("\n") && after.startsWith("\n")) after = after.slice(1);
+  return ensureFinalNewline(`${before}${after}`.trimEnd());
 }
 
 export function mergeManagedBlock(

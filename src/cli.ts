@@ -16,6 +16,18 @@ import {
 } from "./prompts.ts";
 import type { InstallOptions, InstallResult, IntegrationMode, VerificationResult } from "./types.ts";
 
+interface CliValues {
+  path?: string;
+  mode?: string;
+  yes?: boolean;
+  force?: boolean;
+  "dry-run"?: boolean;
+  "skip-guard-profile"?: boolean;
+  json?: boolean;
+  help?: boolean;
+  version?: boolean;
+}
+
 const HELP = `
 ${PACKAGE_NAME} ${PACKAGE_VERSION}
 
@@ -76,19 +88,16 @@ function printVerification(result: VerificationResult): void {
   }
 }
 
-async function runInit(
-  values: Record<string, string | boolean | undefined>,
-  isInteractive: boolean,
-): Promise<void> {
-  const initialTarget = typeof values.path === "string" ? values.path : ".";
+async function runInit(values: CliValues, isInteractive: boolean): Promise<void> {
+  const initialTarget = values.path ?? ".";
   const existingLock = await readInstallLock(path.resolve(initialTarget));
-  const requestedMode = normalizeMode(typeof values.mode === "string" ? values.mode : undefined);
+  const requestedMode = normalizeMode(values.mode);
   const skipGuard = values["skip-guard-profile"] === true;
 
   let options: PromptResult;
   if (isInteractive) {
     options = await promptForInstall({
-      targetPath: typeof values.path === "string" ? values.path : undefined,
+      targetPath: values.path,
       integrationMode: requestedMode ?? existingLock?.integrationMode,
       guardProfile: skipGuard ? false : existingLock?.guardProfile,
       force: values.force === true,
@@ -142,7 +151,7 @@ async function runInit(
 }
 
 async function main(): Promise<void> {
-  const { values, positionals } = parseArgs({
+  const parsed = parseArgs({
     allowPositionals: true,
     options: {
       path: { type: "string" },
@@ -156,6 +165,8 @@ async function main(): Promise<void> {
       version: { type: "boolean", short: "v" },
     },
   });
+  const values = parsed.values as CliValues;
+  const positionals = parsed.positionals;
 
   if (values.help) {
     console.log(HELP.trim());
@@ -179,8 +190,7 @@ async function main(): Promise<void> {
   }
 
   if (command === "verify") {
-    const targetPath = typeof values.path === "string" ? values.path : ".";
-    const result = await verifyInstallation(targetPath);
+    const result = await verifyInstallation(values.path ?? ".");
     if (values.json) console.log(JSON.stringify(result, null, 2));
     else printVerification(result);
     if (!result.isValid) process.exitCode = 1;

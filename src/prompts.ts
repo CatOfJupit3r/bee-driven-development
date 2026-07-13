@@ -36,7 +36,7 @@ function unwrap<T>(value: T | symbol): T {
 export async function promptForInstall(seed: PromptSeed): Promise<PromptResult> {
   intro("🐝 Bee-driven development");
 
-  const targetPath = seed.targetPath ?? unwrap(
+  const targetResponse = seed.targetPath ?? unwrap(
     await text({
       message: "Repository path",
       placeholder: ".",
@@ -46,8 +46,9 @@ export async function promptForInstall(seed: PromptSeed): Promise<PromptResult> 
         : undefined,
     }),
   );
+  const targetPath = String(targetResponse);
 
-  const integrationMode = seed.integrationMode ?? unwrap<IntegrationMode>(
+  const modeResponse = seed.integrationMode ?? unwrap(
     await select({
       message: "How should the workflow be installed?",
       initialValue: "standalone",
@@ -65,6 +66,9 @@ export async function promptForInstall(seed: PromptSeed): Promise<PromptResult> 
       ],
     }),
   );
+  const integrationMode: IntegrationMode = modeResponse === "roadmap"
+    ? "roadmap"
+    : "standalone";
 
   if (integrationMode === "roadmap") {
     const isInstalled = await hasRoadmapStandardLock(path.resolve(targetPath));
@@ -76,12 +80,13 @@ export async function promptForInstall(seed: PromptSeed): Promise<PromptResult> 
     }
   }
 
-  const guardProfile = seed.guardProfile ?? unwrap(
+  const guardResponse = seed.guardProfile ?? unwrap(
     await confirm({
       message: "Install the Codex guard-bee profile and missing agent concurrency settings?",
       initialValue: true,
     }),
   );
+  const guardProfile = Boolean(guardResponse);
 
   const targetLabel = path.resolve(targetPath);
   note(
@@ -94,12 +99,12 @@ export async function promptForInstall(seed: PromptSeed): Promise<PromptResult> 
     "Installation plan",
   );
 
-  const shouldContinue = unwrap(
+  const shouldContinue = Boolean(unwrap(
     await confirm({
       message: seed.dryRun ? "Generate this dry-run plan?" : "Apply this installation?",
       initialValue: true,
     }),
-  );
+  ));
   if (!shouldContinue) throw new UserCancelledError();
 
   return {
@@ -113,10 +118,10 @@ export async function promptForInstall(seed: PromptSeed): Promise<PromptResult> 
 
 export async function promptForForce(conflicts: string[]): Promise<boolean> {
   note(conflicts.map((item) => `- ${item}`).join("\n"), "Managed content has changed");
-  return unwrap(
+  return Boolean(unwrap(
     await confirm({
       message: "Replace the changed managed content?",
       initialValue: false,
     }),
-  );
+  ));
 }

@@ -8,7 +8,7 @@ export const AGENTS_FILE_PATH = "AGENTS.md";
 export const CODEX_CONFIG_PATH = ".codex/config.toml";
 export const AGENTS_TEMPLATE_PATH = "agents-block.md.hbs";
 
-export const TEMPLATE_DESCRIPTORS = [
+export const TEMPLATE_DESCRIPTORS: readonly TemplateDescriptor[] = [
   {
     templatePath: "skills/hive-orchestration/SKILL.md.hbs",
     targetPath: ".agents/skills/hive-orchestration/SKILL.md",
@@ -54,4 +54,4 @@ export const TEMPLATE_DESCRIPTORS = [
     targetPath: ".codex/agents/guard-bee.toml",
     guardOnly: true,
   },
-] satisfies readonly TemplateDescriptor[];
+];
